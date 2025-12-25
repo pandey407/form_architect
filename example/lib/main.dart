@@ -1,6 +1,13 @@
+import 'package:example/widgets/shad_multi_select_dropdown_brick.dart';
+import 'package:example/widgets/shad_numeric_brick.dart';
+import 'package:example/widgets/shad_radio_brick.dart';
+import 'package:example/widgets/shad_single_select_dropdown_brick.dart';
+import 'package:example/widgets/shad_text_area_brick.dart';
+import 'package:example/widgets/shad_text_brick.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:form_architect/form_architect.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,47 +18,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Input theme configuration
-    final inputDecorationTheme = InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(2.0)),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(2.0),
-        borderSide: const BorderSide(color: Colors.deepPurple),
-      ),
-      labelStyle: const TextStyle(color: Colors.deepPurple),
-      floatingLabelStyle: const TextStyle(
-        color: Colors.deepPurple,
-        fontWeight: FontWeight.bold,
-      ),
-      errorStyle: const TextStyle(
-        color: Colors.red,
-        fontWeight: FontWeight.bold,
-        fontSize: 12.0,
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(2.0),
-        borderSide: const BorderSide(color: Colors.red),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(2.0),
-        borderSide: const BorderSide(color: Colors.red, width: 2.0),
-      ),
-      filled: true,
-      fillColor: Colors.grey[50],
-      contentPadding: const EdgeInsets.symmetric(
-        vertical: 12.0,
-        horizontal: 16.0,
-      ),
-      hintStyle: TextStyle(color: Colors.grey[400]),
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-      alignLabelWithHint: true,
-    );
-
-    return MaterialApp(
+    return ShadApp(
       title: 'Form Architect From JSON Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        inputDecorationTheme: inputDecorationTheme,
+      theme: ShadThemeData(
+        brightness: Brightness.light,
+        colorScheme: const ShadSlateColorScheme.light(),
       ),
       home: const MyHomePage(title: 'Form Architect Demo'),
     );
@@ -67,7 +38,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final formKey = GlobalKey<FormArchitectState>();
+  final formKey = GlobalKey<ShadFormState>();
   String formJson = '';
 
   @override
@@ -93,53 +64,85 @@ class _MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(title: Text(widget.title)),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          final values = formKey.currentState?.validateBricks();
+          final values = formKey.currentState?.saveAndValidate();
           if (values == null) return;
-          final regularFields = values.fields;
-          final fileFields = values.files;
-          showDialog(
-            context: context,
-            builder: (_) => AlertDialog(
-              title: const Text("Form Data"),
-              content: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Fields:",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    ...regularFields.entries.map(
-                      (e) => Text("${e.key}: ${e.value}"),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      "Files:",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    if (fileFields.isEmpty)
-                      const Text("(none)")
-                    else
-                      ...fileFields.entries.map(
-                        (e) => Text("${e.key}: ${e.value?.join(', ')}"),
-                      ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  child: const Text("OK"),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
-          );
+          print(values);
+          // final regularFields = values.fields;
+          // final fileFields = values.files;
+          // showDialog(
+          //   context: context,
+          //   builder: (_) => AlertDialog(
+          //     title: const Text("Form Data"),
+          //     content: SingleChildScrollView(
+          //       child: Column(
+          //         crossAxisAlignment: CrossAxisAlignment.start,
+          //         children: [
+          //           const Text(
+          //             "Fields:",
+          //             style: TextStyle(fontWeight: FontWeight.bold),
+          //           ),
+          //           ...regularFields.entries.map(
+          //             (e) => Text("${e.key}: ${e.value}"),
+          //           ),
+          //           const SizedBox(height: 16),
+          //           const Text(
+          //             "Files:",
+          //             style: TextStyle(fontWeight: FontWeight.bold),
+          //           ),
+          //           if (fileFields.isEmpty)
+          //             const Text("(none)")
+          //           else
+          //             ...fileFields.entries.map(
+          //               (e) => Text("${e.key}: ${e.value?.join(', ')}"),
+          //             ),
+          //         ],
+          //       ),
+          //     ),
+          //     actions: [
+          //       TextButton(
+          //         child: const Text("OK"),
+          //         onPressed: () => Navigator.of(context).pop(),
+          //       ),
+          //     ],
+          //   ),
+          // )
         },
         child: Icon(Icons.check),
       ),
       body: formJson.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : FormArchitect(json: formJson, key: formKey),
+          : FormArchitect(
+              json: formJson,
+              formBuilder: (context, child) {
+                return ShadForm(key: formKey, child: child);
+              },
+              customBricks: {
+                FormBrickType.text: (context, brick) {
+                  return ShadTextBrick(brick: brick);
+                },
+                FormBrickType.password: (context, brick) {
+                  return ShadTextBrick(brick: brick);
+                },
+                FormBrickType.textArea: (context, brick) {
+                  return ShadTextAreaBrick(brick: brick);
+                },
+                FormBrickType.float: (context, brick) {
+                  return ShadNumericBrick(brick: brick);
+                },
+                FormBrickType.integer: (context, brick) {
+                  return ShadNumericBrick(brick: brick);
+                },
+                FormBrickType.radio: (context, brick) {
+                  return ShadRadioBrick(brick: brick);
+                },
+                FormBrickType.singleSelectdropdown: (context, brick) {
+                  return ShadSingleSelectDropdownBrick(brick: brick);
+                },
+                FormBrickType.multiSelectDropdown: (context, brick) {
+                  return ShadMultiSelectDropdownBrick(brick: brick);
+                },
+              },
+            ),
     );
   }
 }

@@ -12,6 +12,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   form_architect:
     path: ../
+  shadcn_ui: ^0.43.0
+  collection: ^1.19.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

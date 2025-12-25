@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:form_architect/form_architect.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+
+class ShadTextAreaBrick extends StatefulWidget {
+  final FormBrick brick;
+  const ShadTextAreaBrick({super.key, required this.brick});
+
+  @override
+  State<ShadTextAreaBrick> createState() => _ShadTextAreaBrickState();
+}
+
+class _ShadTextAreaBrickState extends State<ShadTextAreaBrick> {
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.brick.value?.toString() ?? '',
+    );
+    _focusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ShadTextareaFormField(
+      id: widget.brick.key,
+      label: widget.brick.labelWidget,
+      placeholder: widget.brick.hintWidget,
+      controller: _controller,
+      focusNode: _focusNode,
+      enabled: widget.brick.isEnabled,
+      validator: (value) => widget.brick.validate(value: value),
+      valueTransformer: (value) {
+        if (value == null || value.isEmpty) return null;
+        if (value.isWhiteSpace) return null;
+        return value;
+      },
+    );
+  }
+}

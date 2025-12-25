@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_architect/form_architect.dart';
 import 'package:form_architect/src/models/form_element.dart';
 import 'package:form_architect/src/widgets/date_time_brick.dart';
@@ -19,29 +18,30 @@ import 'package:form_architect/src/widgets/toggle_brick.dart';
 typedef CustomBrickBuilder =
     Widget Function(BuildContext context, FormBrick brick);
 
-/// Class to wrap validated form data and files separately.
-class FormArchitectResult {
-  /// Non-file fields (primitive data, text, etc)
-  final Map<String, dynamic> fields;
+/// Widget builder for dynamic form root (FormBuilder, ShadFormBuilder, etc)
+/// [child] is the constructed form layout
+typedef RootFormBuilder = Widget Function(BuildContext context, Widget child);
 
-  /// Files/images/videos, where value is the list of data/objects.
-  final Map<String, List<String>?> files;
-
-  const FormArchitectResult({required this.fields, required this.files});
-}
-
-/// Main builder widget that constructs a complete form from JSON configuration.
+/// Main builder widget that constructs a complete form from JSON configuration,
+/// but allows the use of any root form builder widget (FormBuilder, ShadFormBuilder, etc).
 /// This widget handles parsing JSON, rendering the form layout, and managing form state.
 ///
 /// To provide custom bricks, provide the [customBricks] mapping.
+/// To provide a custom form builder, use [formBuilder]. By default, Flutter FormBuilder is used.
 /// Example:
 /// ```dart
 /// FormArchitect(
 ///   json: myJson,
-///   customBricks: {
-///     FormBrickType.text: (ctx, brick) => CustomTextBrick(brick),
-///     FormBrickType.date: (ctx, brick) => CustomDateBrick(brick: brick),
-///   }
+///   formBuilder: ({
+///     required Key key,
+///     required Widget child,
+///     AutovalidateMode? autovalidateMode,
+///   }) => ShadFormBuilder(
+///     key: key,
+///     child: child,
+///     autovalidateMode: autovalidateMode,
+///   ),
+///   customBricks: { ... },
 /// )
 /// ```
 class FormArchitect extends StatefulWidget {
@@ -55,9 +55,13 @@ class FormArchitect extends StatefulWidget {
   /// If a builder exists for a type, it will be used to render that brick type.
   final Map<FormBrickType, CustomBrickBuilder>? customBricks;
 
+  /// Key, child and autovalidateMode are provided (see [RootFormBuilder])
+  final RootFormBuilder formBuilder;
+
   const FormArchitect({
     super.key,
     required this.json,
+    required this.formBuilder,
     this.padding,
     this.customBricks,
   });
@@ -68,7 +72,6 @@ class FormArchitect extends StatefulWidget {
 
 class FormArchitectState extends State<FormArchitect> {
   late FormMasonry _formLayout;
-  final _formKey = GlobalKey<FormBuilderState>();
 
   @override
   void initState() {
@@ -80,28 +83,37 @@ class FormArchitectState extends State<FormArchitect> {
   /// If valid, returns a FormArchitectResult containing:
   ///   - fields: all non-file field values
   ///   - files: a map of all file/image/video fields and their values
-  /// Returns `null` if validation fails.
-  FormArchitectResult? validateBricks() {
-    final isValid = _formKey.currentState?.saveAndValidate() ?? false;
-    if (!isValid) return null;
-    final value = _formKey.currentState?.value ?? {};
+  /// Returns `null` if validation fails or validation method is not supported by the form widget.
+  // FormArchitectResult? validateBricks() {
+  //   final formState = _tryGetFormState(_formKey);
+  //   bool isValid = false;
+  //   Map<String, dynamic> value = {};
 
-    final bricks = _collectBricks(_formLayout);
+  //   if (formState != null) {
+  //     isValid = formState.saveAndValidate();
+  //     if (!isValid) return null;
+  //     value = formState.value;
+  //   } else {
+  //     // Might be a different form library, user must handle validation externally.
+  //     return null;
+  //   }
 
-    final filesMap = <String, List<String>?>{};
-    final dataMap = <String, dynamic>{};
+  //   final bricks = _collectBricks(_formLayout);
 
-    for (final brick in bricks) {
-      final k = brick.key;
-      final v = value[k];
-      if (brick.type.isFileType) {
-        filesMap[k] = v as List<String>?;
-      } else {
-        dataMap[k] = v;
-      }
-    }
-    return FormArchitectResult(fields: dataMap, files: filesMap);
-  }
+  //   final filesMap = <String, List<String>?>{};
+  //   final dataMap = <String, dynamic>{};
+
+  //   for (final brick in bricks) {
+  //     final k = brick.key;
+  //     final v = value[k];
+  //     if (brick.type.isFileType) {
+  //       filesMap[k] = v as List<String>?;
+  //     } else {
+  //       dataMap[k] = v;
+  //     }
+  //   }
+  //   return FormArchitectResult(fields: dataMap, files: filesMap);
+  // }
 
   void _loadFormFromJson() {
     try {
@@ -125,15 +137,15 @@ class FormArchitectState extends State<FormArchitect> {
   }
 
   /// Collects all FormBrick elements (recursively) in the layout.
-  List<FormBrick> _collectBricks(FormElement el) {
-    if (el is FormBrick) {
-      return [el];
-    }
-    if (el is FormMasonry) {
-      return el.children.expand(_collectBricks).toList();
-    }
-    return [];
-  }
+  // List<FormBrick> _collectBricks(FormElement el) {
+  //   if (el is FormBrick) {
+  //     return [el];
+  //   }
+  //   if (el is FormMasonry) {
+  //     return el.children.expand(_collectBricks).toList();
+  //   }
+  //   return [];
+  // }
 
   Widget _buildBrick(FormElement element) {
     if (element is FormMasonry) {
@@ -230,10 +242,9 @@ class FormArchitectState extends State<FormArchitect> {
 
   @override
   Widget build(BuildContext context) {
-    return FormBuilder(
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      key: _formKey,
-      child: SingleChildScrollView(
+    return widget.formBuilder(
+      context,
+      SingleChildScrollView(
         padding: widget.padding ?? EdgeInsets.all(16),
         child: _buildMasonry(_formLayout),
       ),

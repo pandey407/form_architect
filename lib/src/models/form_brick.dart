@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:form_architect/src/models/form_element.dart';
 import 'package:form_architect/src/models/form_validation_rule.dart';
 import 'package:form_architect/src/utils/form_validation_helper.dart';
@@ -273,4 +274,9 @@ class FormBrickOption<T> {
 
   Map<String, dynamic> toJson(Object? Function(T value) toJsonT) =>
       _$FormBrickOptionToJson(this, toJsonT);
+}
+
+extension FormBrickExt on FormBrick {
+  Widget? get labelWidget => label == null ? null : Text(label!);
+  Widget? get hintWidget => hint == null ? null : Text(hint!);
 }
