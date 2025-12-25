@@ -13,7 +13,7 @@ class ShadTextBrick extends StatefulWidget {
 class _ShadTextBrickState extends State<ShadTextBrick> {
   late TextEditingController _controller;
   late FocusNode _focusNode;
-  final bool _obscurePassword = true;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -43,6 +43,19 @@ class _ShadTextBrickState extends State<ShadTextBrick> {
       focusNode: _focusNode,
       enabled: widget.brick.isEnabled,
       obscureText: _isPassword && _obscurePassword,
+      trailing: _isPassword
+          ? ShadButton(
+              width: 24,
+              height: 24,
+              padding: EdgeInsets.zero,
+              child: Icon(
+                _obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
+              ),
+              onPressed: () {
+                setState(() => _obscurePassword = !_obscurePassword);
+              },
+            )
+          : null,
       validator: (value) => widget.brick.validate(value: value),
       valueTransformer: (value) {
         if (value == null || value.isEmpty) return null;

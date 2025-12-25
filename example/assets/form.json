@@ -230,23 +230,6 @@
             ]
         },
         {
-            "key": "appointment_date_time",
-            "type": "DATE_TIME",
-            "label": "Appointment Date & Time",
-            "hint": "Select appointment date and time",
-            "validation": [
-                {
-                    "type": "REQUIRED",
-                    "message": "Appointment date & time is required"
-                },
-                {
-                    "type": "PATTERN",
-                    "value": "yyyy-MM-ddTHH:mm",
-                    "message": "The date & time format must be yyyy-MM-dd'T'HH:mm"
-                }
-            ]
-        },
-        {
             "key": "newsletter",
             "type": "TOGGLE",
             "label": "Subscribe to newsletter",

@@ -1,9 +1,12 @@
+import 'package:example/widgets/shad_date_time_brick.dart';
 import 'package:example/widgets/shad_multi_select_dropdown_brick.dart';
 import 'package:example/widgets/shad_numeric_brick.dart';
 import 'package:example/widgets/shad_radio_brick.dart';
 import 'package:example/widgets/shad_single_select_dropdown_brick.dart';
 import 'package:example/widgets/shad_text_area_brick.dart';
 import 'package:example/widgets/shad_text_brick.dart';
+import 'package:example/widgets/shad_time_brick.dart';
+import 'package:example/widgets/shad_toggle_brick.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:form_architect/form_architect.dart';
@@ -140,6 +143,15 @@ class _MyHomePageState extends State<MyHomePage> {
                 },
                 FormBrickType.multiSelectDropdown: (context, brick) {
                   return ShadMultiSelectDropdownBrick(brick: brick);
+                },
+                FormBrickType.date: (context, brick) {
+                  return ShadDateTimeBrick(brick: brick);
+                },
+                FormBrickType.time: (context, brick) {
+                  return ShadTimeBrick(brick: brick);
+                },
+                FormBrickType.toggle: (context, brick) {
+                  return ShadToggleBrick(brick: brick);
                 },
               },
             ),
