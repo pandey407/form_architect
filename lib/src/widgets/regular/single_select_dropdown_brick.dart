@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_architect/src/models/form_brick.dart';
 import 'package:form_architect/src/utils/custom_dropdown_theme_ext.dart';
-import 'package:form_architect/src/widgets/brick_error.dart';
+import 'package:form_architect/src/widgets/regular/brick_error.dart';
 
 /// A form field widget for selecting a single value from a dropdown.
 ///

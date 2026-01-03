@@ -1,47 +1,50 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_architect/form_architect.dart';
+
 import 'package:form_architect/src/models/form_element.dart';
-import 'package:form_architect/src/widgets/date_time_brick.dart';
-import 'package:form_architect/src/widgets/file_brick.dart';
-import 'package:form_architect/src/widgets/multi_select_dropdown_brick.dart';
-import 'package:form_architect/src/widgets/numeric_brick.dart';
-import 'package:form_architect/src/widgets/radio_brick.dart';
-import 'package:form_architect/src/widgets/single_select_dropdown_brick.dart';
-import 'package:form_architect/src/widgets/text_brick.dart';
-import 'package:form_architect/src/widgets/toggle_brick.dart';
+import 'package:form_architect/src/widgets/regular/date_time_brick.dart';
+import 'package:form_architect/src/widgets/regular/file_brick.dart';
+import 'package:form_architect/src/widgets/regular/multi_select_dropdown_brick.dart';
+import 'package:form_architect/src/widgets/regular/numeric_brick.dart';
+import 'package:form_architect/src/widgets/regular/radio_brick.dart';
+import 'package:form_architect/src/widgets/regular/single_select_dropdown_brick.dart';
+import 'package:form_architect/src/widgets/regular/text_brick.dart';
+import 'package:form_architect/src/widgets/regular/toggle_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_date_time_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_multi_select_dropdown_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_numeric_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_radio_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_single_select_dropdown_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_text_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_toggle_brick.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
 
-/// Widget builder for custom bricks.
-/// * [context] is the BuildContext
-/// * [brick] is the field definition
-typedef CustomBrickBuilder =
-    Widget Function(BuildContext context, FormBrick brick);
+/// Class to wrap validated form data and files separately.
+class FormArchitectResult {
+  /// Non-file fields (primitive data, text, etc)
+  final Map<String, dynamic> fields;
 
-/// Widget builder for dynamic form root (FormBuilder, ShadFormBuilder, etc)
-/// [child] is the constructed form layout
-typedef RootFormBuilder = Widget Function(BuildContext context, Widget child);
+  /// Files/images/videos, where value is the list of data/objects.
+  final Map<String, List<String>?> files;
 
-/// Main builder widget that constructs a complete form from JSON configuration,
-/// but allows the use of any root form builder widget (FormBuilder, ShadFormBuilder, etc).
+  const FormArchitectResult({required this.fields, required this.files});
+}
+
+/// Main builder widget that constructs a complete form from JSON configuration.
 /// This widget handles parsing JSON, rendering the form layout, and managing form state.
 ///
 /// To provide custom bricks, provide the [customBricks] mapping.
-/// To provide a custom form builder, use [formBuilder]. By default, Flutter FormBuilder is used.
 /// Example:
 /// ```dart
 /// FormArchitect(
 ///   json: myJson,
-///   formBuilder: ({
-///     required Key key,
-///     required Widget child,
-///     AutovalidateMode? autovalidateMode,
-///   }) => ShadFormBuilder(
-///     key: key,
-///     child: child,
-///     autovalidateMode: autovalidateMode,
-///   ),
-///   customBricks: { ... },
+///   customBricks: {
+///     FormBrickType.text: (ctx, brick) => CustomTextBrick(brick),
+///     FormBrickType.date: (ctx, brick) => CustomDateBrick(brick: brick),
+///   }
 /// )
 /// ```
 class FormArchitect extends StatefulWidget {
@@ -51,19 +54,14 @@ class FormArchitect extends StatefulWidget {
   /// Padding around the form
   final EdgeInsets? padding;
 
-  /// Optional: map of custom brick renderers by FormBrickType
-  /// If a builder exists for a type, it will be used to render that brick type.
-  final Map<FormBrickType, CustomBrickBuilder>? customBricks;
-
-  /// Key, child and autovalidateMode are provided (see [RootFormBuilder])
-  final RootFormBuilder formBuilder;
+  /// Whether to use shadcn (ShadCN UI) bricks/widgets.
+  final bool useShadcn;
 
   const FormArchitect({
     super.key,
     required this.json,
-    required this.formBuilder,
     this.padding,
-    this.customBricks,
+    required this.useShadcn,
   });
 
   @override
@@ -72,6 +70,8 @@ class FormArchitect extends StatefulWidget {
 
 class FormArchitectState extends State<FormArchitect> {
   late FormMasonry _formLayout;
+  final _formBuilderState = GlobalKey<FormBuilderState>();
+  final _shadFormState = GlobalKey<ShadFormState>();
 
   @override
   void initState() {
@@ -83,37 +83,37 @@ class FormArchitectState extends State<FormArchitect> {
   /// If valid, returns a FormArchitectResult containing:
   ///   - fields: all non-file field values
   ///   - files: a map of all file/image/video fields and their values
-  /// Returns `null` if validation fails or validation method is not supported by the form widget.
-  // FormArchitectResult? validateBricks() {
-  //   final formState = _tryGetFormState(_formKey);
-  //   bool isValid = false;
-  //   Map<String, dynamic> value = {};
+  /// Returns `null` if validation fails.
+  FormArchitectResult? validateBricks() {
+    bool isValid;
+    Map<String, dynamic> value;
 
-  //   if (formState != null) {
-  //     isValid = formState.saveAndValidate();
-  //     if (!isValid) return null;
-  //     value = formState.value;
-  //   } else {
-  //     // Might be a different form library, user must handle validation externally.
-  //     return null;
-  //   }
+    if (widget.useShadcn) {
+      isValid = _shadFormState.currentState?.saveAndValidate() ?? false;
+      if (!isValid) return null;
+      value = _shadFormState.currentState?.value ?? {};
+    } else {
+      isValid = _formBuilderState.currentState?.saveAndValidate() ?? false;
+      if (!isValid) return null;
+      value = _formBuilderState.currentState?.value ?? {};
+    }
 
-  //   final bricks = _collectBricks(_formLayout);
+    final bricks = _collectBricks(_formLayout);
 
-  //   final filesMap = <String, List<String>?>{};
-  //   final dataMap = <String, dynamic>{};
+    final filesMap = <String, List<String>?>{};
+    final dataMap = <String, dynamic>{};
 
-  //   for (final brick in bricks) {
-  //     final k = brick.key;
-  //     final v = value[k];
-  //     if (brick.type.isFileType) {
-  //       filesMap[k] = v as List<String>?;
-  //     } else {
-  //       dataMap[k] = v;
-  //     }
-  //   }
-  //   return FormArchitectResult(fields: dataMap, files: filesMap);
-  // }
+    for (final brick in bricks) {
+      final k = brick.key;
+      final v = value[k];
+      if (brick.type.isFileType) {
+        filesMap[k] = v as List<String>?;
+      } else {
+        dataMap[k] = v;
+      }
+    }
+    return FormArchitectResult(fields: dataMap, files: filesMap);
+  }
 
   void _loadFormFromJson() {
     try {
@@ -137,15 +137,15 @@ class FormArchitectState extends State<FormArchitect> {
   }
 
   /// Collects all FormBrick elements (recursively) in the layout.
-  // List<FormBrick> _collectBricks(FormElement el) {
-  //   if (el is FormBrick) {
-  //     return [el];
-  //   }
-  //   if (el is FormMasonry) {
-  //     return el.children.expand(_collectBricks).toList();
-  //   }
-  //   return [];
-  // }
+  List<FormBrick> _collectBricks(FormElement el) {
+    if (el is FormBrick) {
+      return [el];
+    }
+    if (el is FormMasonry) {
+      return el.children.expand(_collectBricks).toList();
+    }
+    return [];
+  }
 
   Widget _buildBrick(FormElement element) {
     if (element is FormMasonry) {
@@ -200,54 +200,96 @@ class FormArchitectState extends State<FormArchitect> {
   }
 
   Widget _buildFormBrick(FormBrick brick) {
-    // If a custom brick builder is provided for this type, use it
-    final customBricks = widget.customBricks;
-    if (customBricks != null && customBricks.containsKey(brick.type)) {
-      return customBricks[brick.type]!(context, brick);
-    }
+    // Determine which brick widget to use based on type and useShadcn flag
+    if (widget.useShadcn) {
+      switch (brick.type) {
+        case FormBrickType.text:
+        case FormBrickType.password:
+        case FormBrickType.textArea:
+          return ShadTextBrick(brick: brick);
 
-    switch (brick.type) {
-      case FormBrickType.text:
-      case FormBrickType.password:
-      case FormBrickType.textArea:
-        return TextBrick(brick: brick);
+        case FormBrickType.integer:
+        case FormBrickType.float:
+          return ShadNumericBrick(brick: brick);
 
-      case FormBrickType.integer:
-      case FormBrickType.float:
-        return NumericBrick(brick: brick);
+        case FormBrickType.radio:
+          return ShadRadioBrick(brick: brick);
 
-      case FormBrickType.radio:
-        return RadioBrick(brick: brick);
+        case FormBrickType.toggle:
+          return ShadToggleBrick(brick: brick);
 
-      case FormBrickType.toggle:
-        return ToggleBrick(brick: brick);
+        case FormBrickType.singleSelectdropdown:
+          return ShadSingleSelectDropdownBrick(brick: brick);
 
-      case FormBrickType.singleSelectdropdown:
-        return SingleSelectDropdownBrick(brick: brick);
+        case FormBrickType.multiSelectDropdown:
+          return ShadMultiSelectDropdownBrick(brick: brick);
 
-      case FormBrickType.multiSelectDropdown:
-        return MultiSelectDropdownBrick(brick: brick);
+        case FormBrickType.date:
+        case FormBrickType.time:
+        case FormBrickType.dateTime:
+          return ShadDateTimeBrick(brick: brick);
 
-      case FormBrickType.date:
-      case FormBrickType.time:
-      case FormBrickType.dateTime:
-        return DateTimeBrick(brick: brick);
+        case FormBrickType.image:
+        case FormBrickType.video:
+        case FormBrickType.file:
+          //TODO: Write a Shad cn implementation
+          return FileBrick(brick: brick);
+      }
+    } else {
+      switch (brick.type) {
+        case FormBrickType.text:
+        case FormBrickType.password:
+        case FormBrickType.textArea:
+          return TextBrick(brick: brick);
 
-      case FormBrickType.image:
-      case FormBrickType.video:
-      case FormBrickType.file:
-        return FileBrick(brick: brick);
+        case FormBrickType.integer:
+        case FormBrickType.float:
+          return NumericBrick(brick: brick);
+
+        case FormBrickType.radio:
+          return RadioBrick(brick: brick);
+
+        case FormBrickType.toggle:
+          return ToggleBrick(brick: brick);
+
+        case FormBrickType.singleSelectdropdown:
+          return SingleSelectDropdownBrick(brick: brick);
+
+        case FormBrickType.multiSelectDropdown:
+          return MultiSelectDropdownBrick(brick: brick);
+
+        case FormBrickType.date:
+        case FormBrickType.time:
+        case FormBrickType.dateTime:
+          return DateTimeBrick(brick: brick);
+
+        case FormBrickType.image:
+        case FormBrickType.video:
+        case FormBrickType.file:
+          return FileBrick(brick: brick);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return widget.formBuilder(
-      context,
-      SingleChildScrollView(
-        padding: widget.padding ?? EdgeInsets.all(16),
-        child: _buildMasonry(_formLayout),
-      ),
-    );
+    if (widget.useShadcn) {
+      return ShadForm(
+        key: _shadFormState,
+        child: SingleChildScrollView(
+          padding: widget.padding ?? EdgeInsets.all(16),
+          child: _buildMasonry(_formLayout),
+        ),
+      );
+    } else {
+      return FormBuilder(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        key: _formBuilderState,
+        child: SingleChildScrollView(
+          padding: widget.padding ?? EdgeInsets.all(16),
+          child: _buildMasonry(_formLayout),
+        ),
+      );
+    }
   }
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_architect/src/models/form_brick.dart';
-import 'package:form_architect/src/widgets/brick_error.dart';
-import 'package:form_architect/src/widgets/external_brick_label.dart';
+import 'package:form_architect/src/widgets/regular/brick_error.dart';
+import 'package:form_architect/src/widgets/regular/external_brick_label.dart';
 
 /// [RadioBrick] is a form field widget for selecting a single value from a group of options using radio buttons.
 ///

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:form_architect/form_architect.dart';
+import 'package:form_architect/src/models/form_brick.dart';
+
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class ShadRadioBrick<T> extends StatefulWidget {
