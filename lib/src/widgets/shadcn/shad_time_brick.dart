@@ -69,6 +69,7 @@ class _ShadTimeBrickState extends State<ShadTimeBrick> {
   Widget build(BuildContext context) {
     return ShadTimePickerFormField(
       id: widget.brick.key,
+      label: widget.brick.labelWidget,
       enabled: widget.brick.isEnabled,
       initialValue: shadTimeOfDay(initialTime),
       validator: (value) => widget.brick.validate(

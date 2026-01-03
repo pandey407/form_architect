@@ -14,11 +14,13 @@ import 'package:form_architect/src/widgets/regular/single_select_dropdown_brick.
 import 'package:form_architect/src/widgets/regular/text_brick.dart';
 import 'package:form_architect/src/widgets/regular/toggle_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_date_time_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_file_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_multi_select_dropdown_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_numeric_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_radio_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_single_select_dropdown_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_text_brick.dart';
+import 'package:form_architect/src/widgets/shadcn/shad_time_brick.dart';
 import 'package:form_architect/src/widgets/shadcn/shad_toggle_brick.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -225,15 +227,14 @@ class FormArchitectState extends State<FormArchitect> {
           return ShadMultiSelectDropdownBrick(brick: brick);
 
         case FormBrickType.date:
-        case FormBrickType.time:
         case FormBrickType.dateTime:
           return ShadDateTimeBrick(brick: brick);
-
+        case FormBrickType.time:
+          return ShadTimeBrick(brick: brick);
         case FormBrickType.image:
         case FormBrickType.video:
         case FormBrickType.file:
-          //TODO: Write a Shad cn implementation
-          return FileBrick(brick: brick);
+          return ShadFileBrick(brick: brick);
       }
     } else {
       switch (brick.type) {

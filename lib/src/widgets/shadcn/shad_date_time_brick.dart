@@ -100,6 +100,7 @@ class _ShadDateTimeBrickState extends State<ShadDateTimeBrick> {
     return ShadDatePickerFormField(
       id: widget.brick.key,
       enabled: widget.brick.isEnabled,
+      label: widget.brick.labelWidget,
       width: double.infinity,
       initialValue: initialDateTime,
       validator: (value) => widget.brick.validate(value: value),
