@@ -23,7 +23,9 @@ Map<String, dynamic> _$FormValidationRuleToJson(FormValidationRule instance) =>
 const _$FormValidationRuleTypeEnumMap = {
   FormValidationRuleType.required: 'REQUIRED',
   FormValidationRuleType.min: 'MIN',
+  FormValidationRuleType.minLength: 'MIN_LENGTH',
   FormValidationRuleType.max: 'MAX',
+  FormValidationRuleType.maxLength: 'MAX_LENGTH',
   FormValidationRuleType.pattern: 'PATTERN',
   FormValidationRuleType.allowedFileExtensions: 'ALLOWED_FILE_EXTENSIONS',
 };

@@ -105,7 +105,7 @@ class _MyHomePageState extends State<MyHomePage> {
       ),
       body: formJson.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : FormArchitect(key: _formKey, json: formJson, useShadcn: true),
+          : FormArchitect(key: _formKey, form: formJson, useShadcn: true),
     );
   }
 }

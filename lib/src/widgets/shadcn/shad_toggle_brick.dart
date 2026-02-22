@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:form_architect/form_architect.dart';
-import 'package:form_architect/src/utils/utils.dart';
 
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -39,7 +38,7 @@ class _ShadToggleBrickState extends State<ShadToggleBrick> {
       inputSublabel: widget.brick.hintWidget,
       initialValue: widget.brick.value ?? false,
       validator: (value) => widget.brick.validate(value: value),
-      valueTransformer: (value) => TypeParserHelper.parseNum(value),
+      valueTransformer: (value) => value,
     );
   }
 }

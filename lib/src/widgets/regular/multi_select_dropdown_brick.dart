@@ -32,29 +32,28 @@ import 'package:form_architect/src/widgets/regular/brick_error.dart';
 ///   ),
 /// )
 /// ```
-class MultiSelectDropdownBrick<T> extends StatefulWidget {
+class MultiSelectDropdownBrick extends StatefulWidget {
   /// Creates a [MultiSelectDropdownBrick] for the given [FormBrick].
   const MultiSelectDropdownBrick({super.key, required this.brick});
 
   /// The [FormBrick] providing options, selected values, hints, and configuration.
-  final FormBrick<T> brick;
+  final FormBrick brick;
 
   @override
-  State<MultiSelectDropdownBrick<T>> createState() =>
-      _MultiSelectDropdownBrickState<T>();
+  State<MultiSelectDropdownBrick> createState() =>
+      _MultiSelectDropdownBrickState();
 }
 
 /// State for [MultiSelectDropdownBrick]. Manages selected and available options.
-class _MultiSelectDropdownBrickState<T>
-    extends State<MultiSelectDropdownBrick<T>> {
+class _MultiSelectDropdownBrickState extends State<MultiSelectDropdownBrick> {
   /// The list of options corresponding to the currently selected values.
-  late List<FormBrickOption<T>>? initialSelectedOptions;
+  late List<FormBrickOption>? initialSelectedOptions;
 
   /// The list of initially selected values.
-  late List<T> initialValue;
+  late List initialValue;
 
   /// The full set of available options.
-  late List<FormBrickOption<T>> options;
+  late List<FormBrickOption> options;
 
   @override
   void initState() {
@@ -68,16 +67,16 @@ class _MultiSelectDropdownBrickState<T>
 
   @override
   Widget build(BuildContext context) {
-    return FormBuilderField<List<T>>(
+    return FormBuilderField<List>(
       name: widget.brick.key,
       initialValue: initialValue,
       validator: (values) => widget.brick.validate(values: values),
-      builder: (FormFieldState<List<T>> field) {
+      builder: (FormFieldState<List> field) {
         final hasError = field.hasError && field.errorText != null;
         return BrickError(
           field: field,
           child: EmptyInputDecorator(
-            child: CustomDropdown<FormBrickOption<T>>.multiSelectSearchRequest(
+            child: CustomDropdown<FormBrickOption>.multiSelectSearchRequest(
               decoration: Theme.of(
                 context,
               ).customDropdownDecoration(hasError: hasError),

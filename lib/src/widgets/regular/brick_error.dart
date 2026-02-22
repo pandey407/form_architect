@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// If there is no error, only the [child] is shown.
 /// You can use this widget below form inputs to automatically show validation errors.
 class BrickError extends StatelessWidget {
-  final FormFieldState<dynamic> field;
+  final FormFieldState field;
   final TextStyle? style;
   final Widget child;
 

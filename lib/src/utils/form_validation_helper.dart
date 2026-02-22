@@ -8,10 +8,10 @@ import 'package:form_architect/src/utils/type_parser_helper.dart';
 /// Provides validation functions for required, min, max, and pattern rules.
 class FormValidationHelper {
   /// Validates that a value is not null/empty if required.
-  static String? validateRequired<T>({
-    T? value,
-    List<T>? values,
-    required FormBrick<T> brick,
+  static String? validateRequired({
+    dynamic value,
+    List? values,
+    required FormBrick brick,
   }) {
     if (!brick.isRequired) {
       return null;
@@ -51,7 +51,7 @@ class FormValidationHelper {
   }
 
   /// Validates text field rules (min length, max length, pattern).
-  static String? validateTextRules<T>(T? value, FormBrick brick) {
+  static String? validateTextRules(dynamic value, FormBrick brick) {
     final validationRules = brick.validation;
     if (validationRules == null || validationRules.isEmpty) {
       return null;
@@ -66,7 +66,7 @@ class FormValidationHelper {
           // Skip 'required' here, handled separately in validateRequired.
           continue;
 
-        case FormValidationRuleType.min:
+        case FormValidationRuleType.minLength:
           if (stringValue.isWhiteSpace) {
             // Skip min length if empty: only 'required' checks emptiness.
             continue;
@@ -80,7 +80,7 @@ class FormValidationHelper {
           }
           break;
 
-        case FormValidationRuleType.max:
+        case FormValidationRuleType.maxLength:
           if (stringValue.isWhiteSpace) {
             // Skip max length if empty: only 'required' checks emptiness.
             continue;
@@ -115,6 +115,11 @@ class FormValidationHelper {
         case FormValidationRuleType.allowedFileExtensions:
           // Skip allowedFileExtensions: only applies for file upload fields.
           continue;
+
+        case FormValidationRuleType.min:
+        case FormValidationRuleType.max:
+          // Skip min and max here: only apply for number or multi-value fields.
+          continue;
       }
     }
 
@@ -122,7 +127,7 @@ class FormValidationHelper {
   }
 
   /// Validates numeric field rules (min value, max value).
-  static String? validateNumericRules<T>(T? value, FormBrick brick) {
+  static String? validateNumericRules(dynamic value, FormBrick brick) {
     final validationRules = brick.validation;
     if (validationRules == null || validationRules.isEmpty) {
       return null;
@@ -182,6 +187,12 @@ class FormValidationHelper {
 
         case FormValidationRuleType.allowedFileExtensions:
           // Skip allowedFileExtensions: only applies to file fields.
+          continue;
+        case FormValidationRuleType.minLength:
+          // Not applicable here; skip 'minLength' for this field type.
+          continue;
+        case FormValidationRuleType.maxLength:
+          // Not applicable here; skip 'maxLength' for this field type.
           continue;
       }
     }
@@ -249,6 +260,12 @@ class FormValidationHelper {
             }
           }
           break;
+        case FormValidationRuleType.maxLength:
+          // Skip 'minLength' for multi-value fields: not relevant.
+          continue;
+        case FormValidationRuleType.minLength:
+          // Skip 'maxLength' for multi-value fields: not relevant.
+          continue;
       }
     }
     return null;
@@ -301,6 +318,12 @@ class FormValidationHelper {
 
         case FormValidationRuleType.allowedFileExtensions:
           // Skip allowedFileExtensions: relevant only for file fields.
+          continue;
+        case FormValidationRuleType.maxLength:
+          // Skip 'minLength' for date/time fields fields: not relevant.
+          continue;
+        case FormValidationRuleType.minLength:
+          // Skip 'maxLength' for  date/time fields: not relevant.
           continue;
       }
     }

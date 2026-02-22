@@ -3,22 +3,22 @@ import 'package:form_architect/form_architect.dart';
 
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class ShadMultiSelectDropdownBrick<T> extends StatefulWidget {
+class ShadMultiSelectDropdownBrick extends StatefulWidget {
   const ShadMultiSelectDropdownBrick({super.key, required this.brick});
-  final FormBrick<T> brick;
+  final FormBrick brick;
 
   @override
-  State<ShadMultiSelectDropdownBrick<T>> createState() =>
-      _ShadMultiSelectDropdownBrickState<T>();
+  State<ShadMultiSelectDropdownBrick> createState() =>
+      _ShadMultiSelectDropdownBrickState();
 }
 
-class _ShadMultiSelectDropdownBrickState<T>
-    extends State<ShadMultiSelectDropdownBrick<T>> {
-  late Set<FormBrickOption<T>>? initialSelectedOptions;
+class _ShadMultiSelectDropdownBrickState
+    extends State<ShadMultiSelectDropdownBrick> {
+  late Set<FormBrickOption>? initialSelectedOptions;
 
-  late List<T> initialValue;
+  late List initialValue;
 
-  late List<FormBrickOption<T>> options;
+  late List<FormBrickOption> options;
 
   @override
   void initState() {
@@ -66,6 +66,9 @@ class _ShadMultiSelectDropdownBrickState<T>
       initialValue: initialSelectedOptions,
       selectedOptionsBuilder: (BuildContext context, values) {
         return Text(values.map((v) => v.label).join(', '));
+      },
+      valueTransformer: (value) {
+        return value?.map((e) => e.value).toList();
       },
     );
   }

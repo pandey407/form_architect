@@ -31,26 +31,25 @@ import 'package:form_architect/src/widgets/regular/brick_error.dart';
 ///   ),
 /// )
 /// ```
-class SingleSelectDropdownBrick<T> extends StatefulWidget {
+class SingleSelectDropdownBrick extends StatefulWidget {
   /// Creates a [SingleSelectDropdownBrick] for a [FormBrick].
   const SingleSelectDropdownBrick({super.key, required this.brick});
 
   /// The [FormBrick] providing value, options, and configuration.
-  final FormBrick<T> brick;
+  final FormBrick brick;
 
   @override
-  State<SingleSelectDropdownBrick<T>> createState() =>
-      _SingleSelectDropdownBrickState<T>();
+  State<SingleSelectDropdownBrick> createState() =>
+      _SingleSelectDropdownBrickState();
 }
 
 /// State for [SingleSelectDropdownBrick]. Manages current selection and available options.
-class _SingleSelectDropdownBrickState<T>
-    extends State<SingleSelectDropdownBrick<T>> {
+class _SingleSelectDropdownBrickState extends State<SingleSelectDropdownBrick> {
   /// Holds the initially selected value.
-  late T? initialValue;
+  late dynamic initialValue;
 
   /// List of available options.
-  late List<FormBrickOption<T>> options;
+  late List<FormBrickOption> options;
 
   @override
   void initState() {
@@ -61,16 +60,16 @@ class _SingleSelectDropdownBrickState<T>
 
   @override
   Widget build(BuildContext context) {
-    return FormBuilderField<T>(
+    return FormBuilderField(
       name: widget.brick.key,
       enabled: widget.brick.isEnabled,
       validator: (value) => widget.brick.validate(value: value),
-      builder: (FormFieldState<T> field) {
+      builder: (FormFieldState field) {
         final hasError = field.hasError && field.errorText != null;
         return BrickError(
           field: field,
           child: EmptyInputDecorator(
-            child: CustomDropdown<FormBrickOption<T>>.searchRequest(
+            child: CustomDropdown<FormBrickOption>.searchRequest(
               futureRequest: (query) async {
                 return options
                     .where(
@@ -111,7 +110,7 @@ class _SingleSelectDropdownBrickState<T>
               closeDropDownOnClearFilterSearch: true,
 
               /// Handles value selection and updates form state.
-              onChanged: (FormBrickOption<T>? selectedOption) {
+              onChanged: (FormBrickOption? selectedOption) {
                 if (selectedOption == null) return;
                 final selectedValue = selectedOption.value;
                 setState(() {

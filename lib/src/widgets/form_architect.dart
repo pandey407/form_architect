@@ -42,7 +42,7 @@ class FormArchitectResult {
 /// Example:
 /// ```dart
 /// FormArchitect(
-///   json: myJson,
+///   form: myJson,
 ///   customBricks: {
 ///     FormBrickType.text: (ctx, brick) => CustomTextBrick(brick),
 ///     FormBrickType.date: (ctx, brick) => CustomDateBrick(brick: brick),
@@ -51,7 +51,7 @@ class FormArchitectResult {
 /// ```
 class FormArchitect extends StatefulWidget {
   /// JSON string or Map containing the form configuration
-  final dynamic json;
+  final dynamic form;
 
   /// Padding around the form
   final EdgeInsets? padding;
@@ -59,11 +59,19 @@ class FormArchitect extends StatefulWidget {
   /// Whether to use shadcn (ShadCN UI) bricks/widgets.
   final bool useShadcn;
 
+  /// The initial values to fill in the fields of the form.
+  final Map<String, dynamic>? initialValues;
+
+  /// Whether the form should be rendered as read-only (no editing).
+  final bool readOnly;
+
   const FormArchitect({
     super.key,
-    required this.json,
+    required this.form,
     this.padding,
     required this.useShadcn,
+    this.initialValues,
+    this.readOnly = false,
   });
 
   @override
@@ -74,6 +82,9 @@ class FormArchitectState extends State<FormArchitect> {
   late FormMasonry _formLayout;
   final _formBuilderState = GlobalKey<FormBuilderState>();
   final _shadFormState = GlobalKey<ShadFormState>();
+
+  // Store initial values for later use
+  Map<String, dynamic> get _initialValues => widget.initialValues ?? {};
 
   @override
   void initState() {
@@ -119,19 +130,23 @@ class FormArchitectState extends State<FormArchitect> {
 
   void _loadFormFromJson() {
     try {
-      Map<String, dynamic> jsonMap;
-
-      if (widget.json is String) {
-        jsonMap = json.decode(widget.json) as Map<String, dynamic>;
-      } else if (widget.json is Map<String, dynamic>) {
-        jsonMap = widget.json;
+      if (widget.form is FormMasonry) {
+        _formLayout = widget.form as FormMasonry;
       } else {
-        throw ArgumentError(
-          'json must be either a String or Map<String, dynamic>',
-        );
-      }
+        Map<String, dynamic> jsonMap;
 
-      _formLayout = FormMasonry.fromJson(jsonMap);
+        if (widget.form is String) {
+          jsonMap = json.decode(widget.form) as Map<String, dynamic>;
+        } else if (widget.form is Map<String, dynamic>) {
+          jsonMap = widget.form;
+        } else {
+          throw ArgumentError(
+            'json must be either a String, Map<String, dynamic>, or FormMasonry',
+          );
+        }
+
+        _formLayout = FormMasonry.fromJson(jsonMap);
+      }
     } catch (e) {
       debugPrint('Error parsing form JSON: $e');
       rethrow;
@@ -149,11 +164,29 @@ class FormArchitectState extends State<FormArchitect> {
     return [];
   }
 
+  /// Helper to apply initialValues from _initialValues to bricks.
+  ///
+  /// Returns a copy of [brick] with value or values replaced by matching _initialValues, if provided.
+  FormBrick _brickWithInitialValue(FormBrick brick) {
+    final key = brick.key;
+    if (_initialValues.containsKey(key)) {
+      final dynamic v = _initialValues[key];
+      if (brick.type.isMultiValueType) {
+        // For multi-value fields, use values
+        return brick.copyWith(values: v is List ? v : [v]);
+      } else {
+        // For single-value fields, use value
+        return brick.copyWith(value: v);
+      }
+    }
+    return brick;
+  }
+
   Widget _buildBrick(FormElement element) {
     if (element is FormMasonry) {
       return _buildMasonry(element);
     } else if (element is FormBrick) {
-      return _buildFormBrick(element);
+      return _buildFormBrick(_brickWithInitialValue(element));
     }
     return SizedBox.shrink();
   }
@@ -274,22 +307,23 @@ class FormArchitectState extends State<FormArchitect> {
 
   @override
   Widget build(BuildContext context) {
+    final formContent = SingleChildScrollView(
+      padding: widget.padding ?? EdgeInsets.all(16),
+      child: _buildMasonry(_formLayout),
+    );
+
+    // Use AbsorbPointer to make the entire form read-only if requested
+    final wrappedContent = widget.readOnly
+        ? AbsorbPointer(child: formContent)
+        : formContent;
+
     if (widget.useShadcn) {
-      return ShadForm(
-        key: _shadFormState,
-        child: SingleChildScrollView(
-          padding: widget.padding ?? EdgeInsets.all(16),
-          child: _buildMasonry(_formLayout),
-        ),
-      );
+      return ShadForm(key: _shadFormState, child: wrappedContent);
     } else {
       return FormBuilder(
         autovalidateMode: AutovalidateMode.onUserInteraction,
         key: _formBuilderState,
-        child: SingleChildScrollView(
-          padding: widget.padding ?? EdgeInsets.all(16),
-          child: _buildMasonry(_formLayout),
-        ),
+        child: wrappedContent,
       );
     }
   }

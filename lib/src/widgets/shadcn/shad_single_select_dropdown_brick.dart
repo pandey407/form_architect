@@ -4,19 +4,19 @@ import 'package:form_architect/src/models/form_brick.dart';
 
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-class ShadSingleSelectDropdownBrick<T> extends StatefulWidget {
+class ShadSingleSelectDropdownBrick extends StatefulWidget {
   const ShadSingleSelectDropdownBrick({super.key, required this.brick});
-  final FormBrick<T> brick;
+  final FormBrick brick;
 
   @override
-  State<ShadSingleSelectDropdownBrick<T>> createState() =>
-      _ShadSingleSelectDropdownBrickState<T>();
+  State<ShadSingleSelectDropdownBrick> createState() =>
+      _ShadSingleSelectDropdownBrickState();
 }
 
-class _ShadSingleSelectDropdownBrickState<T>
-    extends State<ShadSingleSelectDropdownBrick<T>> {
-  late T? initialValue;
-  late List<FormBrickOption<T>> options;
+class _ShadSingleSelectDropdownBrickState
+    extends State<ShadSingleSelectDropdownBrick> {
+  late dynamic initialValue;
+  late List<FormBrickOption> options;
   late FormBrickOption? initialOption;
   @override
   void initState() {
@@ -60,6 +60,9 @@ class _ShadSingleSelectDropdownBrickState<T>
       initialValue: initialOption,
       selectedOptionBuilder: (BuildContext context, value) {
         return Text(value.label);
+      },
+      valueTransformer: (value) {
+        return value?.value;
       },
     );
   }

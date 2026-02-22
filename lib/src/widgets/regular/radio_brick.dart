@@ -29,19 +29,19 @@ import 'package:form_architect/src/widgets/regular/external_brick_label.dart';
 ///   ),
 /// )
 /// ```
-class RadioBrick<T> extends StatefulWidget {
+class RadioBrick extends StatefulWidget {
   /// Creates a [RadioBrick] that displays a group of radio buttons for a [FormBrick].
   const RadioBrick({super.key, required this.brick});
 
   /// The [FormBrick] definition, including value, options, key, etc.
-  final FormBrick<T> brick;
+  final FormBrick brick;
 
   @override
-  State<RadioBrick<T>> createState() => _RadioBrickState<T>();
+  State<RadioBrick> createState() => _RadioBrickState();
 }
 
-class _RadioBrickState<T> extends State<RadioBrick<T>> {
-  T? groupValue;
+class _RadioBrickState extends State<RadioBrick> {
+  dynamic groupValue;
   @override
   void initState() {
     super.initState();
@@ -52,13 +52,13 @@ class _RadioBrickState<T> extends State<RadioBrick<T>> {
   Widget build(BuildContext context) {
     final options = widget.brick.options;
     if (options == null) return const SizedBox.shrink();
-    return FormBuilderField<T>(
+    return FormBuilderField(
       name: widget.brick.key,
       initialValue: widget.brick.value,
       enabled: widget.brick.isEnabled,
       autovalidateMode: AutovalidateMode.disabled,
       validator: (value) => widget.brick.validate(value: value),
-      builder: (FormFieldState<T> field) {
+      builder: (FormFieldState field) {
         return BrickError(
           field: field,
           child: Column(
@@ -67,7 +67,7 @@ class _RadioBrickState<T> extends State<RadioBrick<T>> {
               BrickLabel(brick: widget.brick),
               RadioGroup(
                 groupValue: field.value,
-                onChanged: (T? value) {
+                onChanged: (dynamic value) {
                   if (value == null) return;
                   if (!widget.brick.isEnabled) return;
                   field.didChange(value);
@@ -79,7 +79,7 @@ class _RadioBrickState<T> extends State<RadioBrick<T>> {
                   spacing: 10,
                   runSpacing: 10,
                   children: options.map((option) {
-                    return _RadioOption<T>(
+                    return _RadioOption(
                       groupValue: field.value,
                       option: option,
                       onChanged: widget.brick.isEnabled && !(option.disabled)
@@ -111,25 +111,24 @@ class _RadioBrickState<T> extends State<RadioBrick<T>> {
 /// When tapped, [onChanged] is called with the option's value if it is not disabled.
 ///
 /// Type parameter [T] denotes the type of the value being selected.
-class _RadioOption<T> extends StatelessWidget {
+class _RadioOption extends StatelessWidget {
   /// Creates a [_RadioOption] widget.
   ///
   /// [option] must not be null. [onChanged] is called when the user selects this option.
   const _RadioOption({
-    super.key,
     required this.groupValue,
     required this.option,
     required this.onChanged,
   });
 
   /// The option being rendered, which includes the value, label, and disabled state.
-  final FormBrickOption<T> option;
+  final FormBrickOption option;
 
   /// The value currently selected in the group.
-  final T? groupValue;
+  final dynamic groupValue;
 
   /// Called when the radio option is selected, if it is not disabled.
-  final ValueChanged<T?>? onChanged;
+  final ValueChanged<dynamic>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +143,7 @@ class _RadioOption<T> extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Radio<T>.adaptive(value: option.value),
+          Radio.adaptive(value: option.value),
           const SizedBox(width: 6),
           Flexible(child: Text(option.label)),
         ],

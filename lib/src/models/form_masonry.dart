@@ -48,7 +48,7 @@ class FormMasonry extends FormElement {
 
   Map<String, dynamic> toJson() => _$FormMasonryToJson(this);
 
-  static List<FormElement> _childrenFromJson(List<dynamic> json) {
+  static List<FormElement> _childrenFromJson(List json) {
     return json.map((e) => _childFromJson(e as Map<String, dynamic>)).toList();
   }
 
@@ -58,7 +58,7 @@ class FormMasonry extends FormElement {
       return FormMasonry.fromJson(json);
     }
     // Otherwise it's a FormBrick
-    return FormBrick.fromJson(json, (value) => value);
+    return FormBrick.fromJson(json);
   }
 
   static List<Map<String, dynamic>> _childrenToJson(
@@ -68,7 +68,7 @@ class FormMasonry extends FormElement {
       if (e is FormMasonry) {
         return e.toJson();
       } else if (e is FormBrick) {
-        return e.toJson((value) => value);
+        return e.toJson();
       } else {
         throw UnsupportedError('Unknown FormElement type: ${e.runtimeType}');
       }

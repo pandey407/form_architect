@@ -130,9 +130,10 @@ extension FormBrickTypeX on FormBrickType {
 /// including its type, labels, validation, and available options.
 ///
 /// The type parameter [T] represents the data type of the field's value.
-@JsonSerializable(genericArgumentFactories: true, includeIfNull: false)
-class FormBrick<T> extends FormElement {
+@JsonSerializable(includeIfNull: false)
+class FormBrick extends FormElement {
   /// Unique identifier for the form field, used as the key in form data.
+  @JsonKey(name: 'question_key')
   final String key;
 
   /// The type of form brick to build.
@@ -145,17 +146,17 @@ class FormBrick<T> extends FormElement {
   final String? hint;
 
   /// Default or initial value for the field.
-  final T? value;
+  final dynamic value;
 
   /// The selected values for multi-select fields.
   ///
   /// Only used for [FormBrickType.multiSelectDropdown] to hold the selected values.
-  final List<T>? values;
+  final List<dynamic>? values;
 
   /// List of options for selection-type bricks (radio, dropdown, multiSelect, etc.).
   ///
   /// Null for non-selection bricks like text, date, etc.
-  final List<FormBrickOption<T>>? options;
+  final List<FormBrickOption>? options;
 
   /// List of validation rules for the form brick.
   ///
@@ -181,13 +182,37 @@ class FormBrick<T> extends FormElement {
     super.flex,
   });
 
-  factory FormBrick.fromJson(
-    Map<String, dynamic> json,
-    T Function(Object? json) fromJsonT,
-  ) => _$FormBrickFromJson(json, fromJsonT);
+  factory FormBrick.fromJson(Map<String, dynamic> json) =>
+      _$FormBrickFromJson(json);
 
-  Map<String, dynamic> toJson(Object? Function(T value) toJsonT) =>
-      _$FormBrickToJson(this, toJsonT);
+  Map<String, dynamic> toJson() => _$FormBrickToJson(this);
+
+  /// Returns a copy of this FormBrick with the given fields replaced by new values.
+  FormBrick copyWith({
+    String? key,
+    FormBrickType? type,
+    String? label,
+    String? hint,
+    dynamic value,
+    List<dynamic>? values,
+    List<FormBrickOption>? options,
+    List<FormValidationRule>? validation,
+    bool? isEnabled,
+    int? flex,
+  }) {
+    return FormBrick(
+      key: key ?? this.key,
+      type: type ?? this.type,
+      label: label ?? this.label,
+      hint: hint ?? this.hint,
+      value: value ?? this.value,
+      values: values ?? this.values,
+      options: options ?? this.options,
+      validation: validation ?? this.validation,
+      isEnabled: isEnabled ?? this.isEnabled,
+      flex: flex ?? this.flex,
+    );
+  }
 
   /// Checks if this brick has a required validation rule.
   bool get isRequired {
@@ -250,10 +275,10 @@ class FormBrick<T> extends FormElement {
 /// Represents a single option in a selection-type FormBrickType.
 ///
 /// The type parameter [T] represents the data type of the option's value.
-@JsonSerializable(genericArgumentFactories: true, includeIfNull: false)
-class FormBrickOption<T> {
+@JsonSerializable(includeIfNull: false)
+class FormBrickOption {
   /// The value to be stored when this option is selected.
-  final T value;
+  final dynamic value;
 
   /// Display label shown to the user for this option.
   final String label;
@@ -267,16 +292,45 @@ class FormBrickOption<T> {
     this.disabled = false,
   });
 
-  factory FormBrickOption.fromJson(
-    Map<String, dynamic> json,
-    T Function(Object? json) fromJsonT,
-  ) => _$FormBrickOptionFromJson(json, fromJsonT);
+  factory FormBrickOption.fromJson(Map<String, dynamic> json) =>
+      _$FormBrickOptionFromJson(json);
 
-  Map<String, dynamic> toJson(Object? Function(T value) toJsonT) =>
-      _$FormBrickOptionToJson(this, toJsonT);
+  Map<String, dynamic> toJson() => _$FormBrickOptionToJson(this);
 }
 
 extension FormBrickExt on FormBrick {
-  Widget? get labelWidget => label == null ? null : Text(label!);
-  Widget? get hintWidget => hint == null ? null : Text(hint!);
+  Widget? get labelWidget =>
+      label == null ? null : Text(label! + (isRequired ? "*" : ""));
+  Widget get hintWidget {
+    if (hint != null) return Text(hint!);
+    // Provide a generic default based on type
+    switch (type) {
+      case FormBrickType.text:
+      case FormBrickType.textArea:
+      case FormBrickType.password:
+        return const Text('-Enter text-');
+      case FormBrickType.integer:
+      case FormBrickType.float:
+        return const Text('-Enter number-');
+      case FormBrickType.radio:
+      case FormBrickType.singleSelectdropdown:
+        return const Text('-Select an option-');
+      case FormBrickType.multiSelectDropdown:
+        return const Text('-Select options-');
+      case FormBrickType.toggle:
+        return const Text('-Toggle on/off-');
+      case FormBrickType.date:
+        return const Text('-Select date-');
+      case FormBrickType.time:
+        return const Text('-Select time-');
+      case FormBrickType.dateTime:
+        return const Text('-Select date & time-');
+      case FormBrickType.file:
+        return const Text('-Select file(s)-');
+      case FormBrickType.image:
+        return const Text('-Select image(s)-');
+      case FormBrickType.video:
+        return const Text('-Select video(s)-');
+    }
+  }
 }

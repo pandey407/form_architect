@@ -7,21 +7,29 @@ enum FormValidationRuleType {
   @JsonValue('REQUIRED')
   required,
 
-  /// Value must be greater than or equal to a minimum value.
+  /// Value must be greater than or equal to a minimum value, or minimum length.
   ///
-  /// - For number fields: checks that number >= min.
-  /// - For string fields: checks that string length >= min (length).
-  /// - For date/time fields: checks that date/time >= min (inclusive).
+  /// For number fields: checks that number >= min.
+  /// For date/time fields: checks that date/time >= min (inclusive).
+  /// This rule can be either 'MIN' or 'MIN_LENGTH' for compatibility.
   @JsonValue('MIN')
   min,
 
-  /// Value must be less than or equal to a maximum value.
+  /// For string fields: checks that string length >= minLength.
+  @JsonValue('MIN_LENGTH')
+  minLength,
+
+  /// Value must be less than or equal to a maximum value, or maximum length.
   ///
-  /// - For number fields: checks that number <= max.
-  /// - For string fields: checks that string length <= max (length).
-  /// - For date/time fields: checks that date/time <= max (inclusive).
+  /// For number fields: checks that number <= max.
+  /// For date/time fields: checks that date/time <= max (inclusive).
+  /// This rule can be either 'MAX' or 'MAX_LENGTH' for compatibility.
   @JsonValue('MAX')
   max,
+
+  /// For string fields: checks that string length <= maxLength.
+  @JsonValue('MAX_LENGTH')
+  maxLength,
 
   /// For string fields: value must match a regular expression.
   /// For date fields: value represents the output format for the date.

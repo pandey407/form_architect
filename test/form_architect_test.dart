@@ -6,7 +6,7 @@ import 'dart:convert';
 void main() {
   // Test 1: Simple FormBrick serialization
   debugPrint('=== Test 1: Simple FormBrick ===');
-  final nameBrick = FormBrick<String>(
+  final nameBrick = FormBrick(
     key: 'name',
     type: FormBrickType.text,
     label: 'Full Name',
@@ -15,20 +15,17 @@ void main() {
     flex: 6,
   );
 
-  final nameBrickJson = nameBrick.toJson((value) => value);
+  final nameBrickJson = nameBrick.toJson();
   debugPrint('FormBrick JSON: $nameBrickJson');
 
-  final restoredNameBrick = FormBrick<String>.fromJson(
-    nameBrickJson,
-    (json) => json as String,
-  );
+  final restoredNameBrick = FormBrick.fromJson(nameBrickJson);
   debugPrint(
     'Restored: ${restoredNameBrick.key}, ${restoredNameBrick.value}\n',
   );
 
   // Test 2: FormBrick with options (dropdown)
   debugPrint('=== Test 2: FormBrick with Options ===');
-  final countryBrick = FormBrick<String>(
+  final countryBrick = FormBrick(
     key: 'country',
     type: FormBrickType.singleSelectdropdown,
     label: 'Country',
@@ -41,7 +38,7 @@ void main() {
     ],
   );
 
-  final countryBrickJson = countryBrick.toJson((value) => value);
+  final countryBrickJson = countryBrick.toJson();
   debugPrint('Country Brick JSON: $countryBrickJson\n');
 
   // Test 3: Simple FormMasonry with one brick
@@ -62,21 +59,21 @@ void main() {
 
   // Test 4: Complex nested layout
   debugPrint('=== Test 4: Complex Nested Layout ===');
-  final emailBrick = FormBrick<String>(
+  final emailBrick = FormBrick(
     key: 'email',
     type: FormBrickType.text,
     label: 'Email',
     hint: 'Enter your email',
   );
 
-  final ageBrick = FormBrick<int>(
+  final ageBrick = FormBrick(
     key: 'age',
     type: FormBrickType.integer,
     label: 'Age',
     flex: 4,
   );
 
-  final subscribeBrick = FormBrick<bool>(
+  final subscribeBrick = FormBrick(
     key: 'subscribe',
     type: FormBrickType.toggle,
     label: 'Subscribe to newsletter',
@@ -180,7 +177,7 @@ void main() {
 
   // Test 6: Multi-select with List values
   debugPrint('=== Test 6: Multi-select with List ===');
-  final interestsBrick = FormBrick<List<String>>(
+  final interestsBrick = FormBrick(
     key: 'interests',
     type: FormBrickType.multiSelectDropdown,
     label: 'Interests',
@@ -192,7 +189,7 @@ void main() {
     ],
   );
 
-  final interestsJson = interestsBrick.toJson((value) => value);
+  final interestsJson = interestsBrick.toJson();
   debugPrint('Multi-select JSON: $interestsJson\n');
 
   debugPrint('=== All Tests Complete ===');
