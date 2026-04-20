@@ -62,6 +62,10 @@ class FormArchitect extends StatefulWidget {
   /// The initial values to fill in the fields of the form.
   final Map<String, dynamic>? initialValues;
 
+  /// Initial file paths for file/image/video fields, keyed by field key.
+  /// Used to populate file previews when [readOnly] is true.
+  final Map<String, List<String>>? initialFiles;
+
   /// Whether the form should be rendered as read-only (no editing).
   final bool readOnly;
 
@@ -71,6 +75,7 @@ class FormArchitect extends StatefulWidget {
     this.padding,
     required this.useShadcn,
     this.initialValues,
+    this.initialFiles,
     this.readOnly = false,
   });
 
@@ -164,18 +169,25 @@ class FormArchitectState extends State<FormArchitect> {
     return [];
   }
 
-  /// Helper to apply initialValues from _initialValues to bricks.
+  /// Helper to apply initialValues / initialFiles to bricks before rendering.
   ///
-  /// Returns a copy of [brick] with value or values replaced by matching _initialValues, if provided.
+  /// File-type bricks are seeded from [initialFiles]; all other bricks from [initialValues].
   FormBrick _brickWithInitialValue(FormBrick brick) {
     final key = brick.key;
+
+    if (brick.type.isFileType) {
+      final paths = widget.initialFiles?[key];
+      if (paths != null && paths.isNotEmpty) {
+        return brick.copyWith(values: paths);
+      }
+      return brick;
+    }
+
     if (_initialValues.containsKey(key)) {
       final dynamic v = _initialValues[key];
       if (brick.type.isMultiValueType) {
-        // For multi-value fields, use values
         return brick.copyWith(values: v is List ? v : [v]);
       } else {
-        // For single-value fields, use value
         return brick.copyWith(value: v);
       }
     }
@@ -267,7 +279,7 @@ class FormArchitectState extends State<FormArchitect> {
         case FormBrickType.image:
         case FormBrickType.video:
         case FormBrickType.file:
-          return ShadFileBrick(brick: brick);
+          return ShadFileBrick(brick: brick, readOnly: widget.readOnly);
       }
     } else {
       switch (brick.type) {
@@ -300,7 +312,7 @@ class FormArchitectState extends State<FormArchitect> {
         case FormBrickType.image:
         case FormBrickType.video:
         case FormBrickType.file:
-          return FileBrick(brick: brick);
+          return FileBrick(brick: brick, readOnly: widget.readOnly);
       }
     }
   }

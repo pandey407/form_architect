@@ -10,9 +10,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class ShadFileBrick extends StatefulWidget {
-  const ShadFileBrick({super.key, required this.brick});
+  const ShadFileBrick({super.key, required this.brick, this.readOnly = false});
 
   final FormBrick brick;
+  final bool readOnly;
 
   @override
   State<ShadFileBrick> createState() => _ShadFileBrickState();
@@ -163,8 +164,76 @@ class _ShadFileBrickState extends State<ShadFileBrick> {
         .toList();
   }
 
+  /// Renders a static, non-interactive file preview from string paths stored
+  /// in [brick.values]. Used when [readOnly] is true.
+  Widget _buildReadOnly(BuildContext context) {
+    final theme = ShadTheme.of(context);
+    final paths = (widget.brick.values ?? []).cast<String>();
+
+    return ShadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.brick.label != null) ...[
+            Text(
+              widget.brick.label!,
+              style: theme.textTheme.small.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (paths.isEmpty)
+            Row(
+              children: [
+                Icon(
+                  _typeIcon,
+                  size: 20,
+                  color: theme.colorScheme.mutedForeground,
+                ),
+                const SizedBox(width: 8),
+                Text('No files attached', style: theme.textTheme.muted),
+              ],
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                height: _thumbnailSize + 8,
+                child: Row(
+                  children: paths
+                      .map(
+                        (path) => Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: FileThumbnailer(
+                            file: XFile(path),
+                            isImage: _isImage,
+                            isVideo: _isVideo,
+                            thumbnailSize: _thumbnailSize,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          if (paths.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${paths.length} ${paths.length == 1 ? 'file' : 'files'}',
+              style: theme.textTheme.muted,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.readOnly) return _buildReadOnly(context);
+
     final theme = ShadTheme.of(context);
 
     return ShadFormBuilderField<List<XFile>>(

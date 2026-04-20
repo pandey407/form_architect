@@ -14,7 +14,10 @@ class FileThumbnailer extends StatefulWidget {
   final bool isImage;
   final bool isVideo;
   final double thumbnailSize;
-  final void Function(XFile) onRemove;
+
+  /// Called when the user taps the remove button. When null, no remove button
+  /// is shown (use this for read-only previews).
+  final void Function(XFile)? onRemove;
 
   const FileThumbnailer({
     super.key,
@@ -22,7 +25,7 @@ class FileThumbnailer extends StatefulWidget {
     required this.isImage,
     required this.isVideo,
     required this.thumbnailSize,
-    required this.onRemove,
+    this.onRemove,
   });
 
   @override
@@ -159,26 +162,27 @@ class _FileThumbnailerState extends State<FileThumbnailer> {
             child: preview,
           ),
         ),
-        Positioned(
-          top: -6,
-          right: -6,
-          child: GestureDetector(
-            onTap: () => widget.onRemove(widget.file),
-            child: Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: colorScheme.destructive,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.close,
-                size: 12,
-                color: colorScheme.destructiveForeground,
+        if (widget.onRemove != null)
+          Positioned(
+            top: -6,
+            right: -6,
+            child: GestureDetector(
+              onTap: () => widget.onRemove!(widget.file),
+              child: Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  color: colorScheme.destructive,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.close,
+                  size: 12,
+                  color: colorScheme.destructiveForeground,
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }

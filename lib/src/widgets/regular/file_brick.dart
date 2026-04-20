@@ -10,9 +10,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 
 class FileBrick extends StatefulWidget {
-  const FileBrick({super.key, required this.brick});
+  const FileBrick({super.key, required this.brick, this.readOnly = false});
 
   final FormBrick brick;
+  final bool readOnly;
 
   @override
   State<FileBrick> createState() => _FileBrickState();
@@ -163,8 +164,74 @@ class _FileBrickState extends State<FileBrick> {
         .toList();
   }
 
+  /// Renders a static, non-interactive file preview from string paths stored
+  /// in [brick.values]. Used when [readOnly] is true.
+  Widget _buildReadOnly(BuildContext context) {
+    final theme = Theme.of(context);
+    final paths = (widget.brick.values ?? []).cast<String>();
+
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: widget.brick.label,
+        enabled: false,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (paths.isEmpty)
+            Row(
+              children: [
+                Icon(
+                  _typeIcon,
+                  size: 20,
+                  color: theme.disabledColor,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'No files attached',
+                  style: theme.inputDecorationTheme.hintStyle,
+                ),
+              ],
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                height: _thumbnailSize + 8,
+                child: Row(
+                  children: paths
+                      .map(
+                        (path) => Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: FileThumbnailer(
+                            file: XFile(path),
+                            isImage: _isImage,
+                            isVideo: _isVideo,
+                            thumbnailSize: _thumbnailSize,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+            ),
+          if (paths.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${paths.length} ${paths.length == 1 ? 'file' : 'files'}',
+              style: theme.inputDecorationTheme.helperStyle,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.readOnly) return _buildReadOnly(context);
+
     final theme = Theme.of(context);
 
     return FormBuilderField<List<XFile>>(
