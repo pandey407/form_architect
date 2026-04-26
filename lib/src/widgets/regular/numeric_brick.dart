@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_architect/src/models/form_brick.dart';
-import 'package:form_architect/src/utils/text_formatter.dart';
-import 'package:form_architect/src/utils/type_parser_helper.dart';
+import 'package:form_architect/src/widgets/common/numeric_brick_mixin.dart';
 
 /// [NumericBrick] is a form field widget for integer and floating-point number inputs.
 ///
@@ -35,62 +33,24 @@ class NumericBrick extends StatefulWidget {
   State<NumericBrick> createState() => _NumericBrickState();
 }
 
-class _NumericBrickState extends State<NumericBrick> {
-  late TextEditingController _controller;
-  late FocusNode _focusNode;
-
+class _NumericBrickState extends State<NumericBrick>
+    with NumericBrickMixin<NumericBrick> {
   @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(
-      text: widget.brick.value?.toString() ?? '',
-    );
-    _focusNode = FocusNode();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  bool get _isInteger => widget.brick.type.isIntegerType;
-  bool get _isFloat => widget.brick.type.isFloatType;
-
-  TextInputType get _keyboardType {
-    if (_isInteger) {
-      return const TextInputType.numberWithOptions(
-        decimal: false,
-        signed: true,
-      );
-    }
-    return const TextInputType.numberWithOptions(decimal: true, signed: true);
-  }
-
-  List<TextInputFormatter> get _inputFormatters {
-    if (_isFloat) {
-      return [FloatingPointInputFormatter()];
-    }
-    return [IntegerTextInputFormatter()];
-  }
+  FormBrick get brick => widget.brick;
 
   @override
   Widget build(BuildContext context) {
     return FormBuilderTextField(
-      name: widget.brick.key,
-      controller: _controller,
-      focusNode: _focusNode,
-      enabled: widget.brick.isEnabled,
-      decoration: InputDecoration(
-        labelText: widget.brick.label,
-        hintText: widget.brick.hint,
-      ),
-      keyboardType: _keyboardType,
-      inputFormatters: _inputFormatters,
+      name: brick.key,
+      controller: controller,
+      focusNode: focusNode,
+      enabled: brick.isEnabled,
+      decoration: InputDecoration(labelText: brick.label, hintText: brick.hint),
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       textInputAction: TextInputAction.next,
-      validator: (value) => widget.brick.validate(value: value),
-      valueTransformer: (value) => TypeParserHelper.parseNum(value),
+      validator: (value) => brick.validate(value: value),
+      valueTransformer: transformValue,
     );
   }
 }

@@ -120,6 +120,12 @@ class FormValidationHelper {
         case FormValidationRuleType.max:
           // Skip min and max here: only apply for number or multi-value fields.
           continue;
+        case FormValidationRuleType.precision:
+          // Skip precision: only applies for number fields.
+          continue;
+        case FormValidationRuleType.mediaSource:
+          // Skip mediaSource: only applies for image/video fields.
+          continue;
       }
     }
 
@@ -194,6 +200,12 @@ class FormValidationHelper {
         case FormValidationRuleType.maxLength:
           // Not applicable here; skip 'maxLength' for this field type.
           continue;
+        case FormValidationRuleType.precision:
+          // Skip precision: only applies for number fields.
+          continue;
+        case FormValidationRuleType.mediaSource:
+          // Skip mediaSource: only applies for image/video fields.
+          continue;
       }
     }
 
@@ -266,6 +278,12 @@ class FormValidationHelper {
         case FormValidationRuleType.minLength:
           // Skip 'maxLength' for multi-value fields: not relevant.
           continue;
+        case FormValidationRuleType.precision:
+          // Skip precision: only applies for number fields.
+          continue;
+        case FormValidationRuleType.mediaSource:
+          // Skip mediaSource: only applies for image/video fields.
+          continue;
       }
     }
     return null;
@@ -324,6 +342,12 @@ class FormValidationHelper {
           continue;
         case FormValidationRuleType.minLength:
           // Skip 'maxLength' for  date/time fields: not relevant.
+          continue;
+        case FormValidationRuleType.precision:
+          // Skip precision: only applies for number fields.
+          continue;
+        case FormValidationRuleType.mediaSource:
+          // Skip mediaSource: only applies for image/video fields.
           continue;
       }
     }

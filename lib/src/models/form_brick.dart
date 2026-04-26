@@ -1,7 +1,9 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:form_architect/src/models/form_element.dart';
 import 'package:form_architect/src/models/form_validation_rule.dart';
 import 'package:form_architect/src/utils/form_validation_helper.dart';
+import 'package:form_architect/src/utils/type_parser_helper.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'form_brick.g.dart';

@@ -28,4 +28,6 @@ const _$FormValidationRuleTypeEnumMap = {
   FormValidationRuleType.maxLength: 'MAX_LENGTH',
   FormValidationRuleType.pattern: 'PATTERN',
   FormValidationRuleType.allowedFileExtensions: 'ALLOWED_FILE_EXTENSIONS',
+  FormValidationRuleType.precision: 'PRECISION',
+  FormValidationRuleType.mediaSource: 'MEDIA_SOURCE',
 };

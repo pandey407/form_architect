@@ -41,6 +41,29 @@ enum FormValidationRuleType {
   /// Use this for file or upload-type fields to specify allowed file extensions (e.g. ['pdf', 'png']).
   @JsonValue('ALLOWED_FILE_EXTENSIONS')
   allowedFileExtensions,
+
+  /// For float/decimal fields: restricts the number of digits allowed after the decimal point.
+  ///
+  /// The value should be a non-negative integer (e.g. `2` means up to 2 decimal places).
+  @JsonValue('PRECISION')
+  precision,
+
+  /// For image/video fields: restricts the allowed media sources.
+  ///
+  /// The value should be a list of allowed sources from [MediaSource] (e.g. `[MediaSource.camera, MediaSource.gallery]`).
+  @JsonValue('MEDIA_SOURCE')
+  mediaSource,
+}
+
+/// Allowed media capture sources for image/video fields.
+enum MediaSource {
+  /// Capture media using the device camera.
+  @JsonValue('CAMERA')
+  camera,
+
+  /// Pick media from the device gallery/photo library.
+  @JsonValue('GALLERY')
+  gallery,
 }
 
 /// Represents a validation rule applied to a form field.
@@ -63,6 +86,8 @@ class FormValidationRule {
   ///   - For string fields: a regex string used for pattern matching.
   ///   - For date/time fields: a string representing output format.
   /// - For [FormValidationRuleType.allowedFileExtensions]: a list of allowed file extension strings (e.g. `['pdf', 'png']`).
+  /// - For [FormValidationRuleType.precision]: a non-negative int representing the number of allowed decimal places (e.g. `2`).
+  /// - For [FormValidationRuleType.mediaSource]: a list of [MediaSource] values as strings (e.g. `['CAMERA', 'GALLERY']`).
   /// - For others (like [FormValidationRuleType.required]), this can be null.
   ///
   final dynamic value;

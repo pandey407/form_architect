@@ -1,13 +1,9 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_architect/src/models/form_brick.dart';
-import 'package:form_architect/src/models/form_validation_rule.dart';
-import 'package:form_architect/src/utils/type_parser_helper.dart';
+import 'package:form_architect/src/widgets/common/file_brick_picker_mixin.dart';
 import 'package:form_architect/src/widgets/common/file_thumnailer.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:file_picker/file_picker.dart';
 
 class FileBrick extends StatefulWidget {
   const FileBrick({super.key, required this.brick, this.readOnly = false});
@@ -19,126 +15,16 @@ class FileBrick extends StatefulWidget {
   State<FileBrick> createState() => _FileBrickState();
 }
 
-class _FileBrickState extends State<FileBrick> {
-  final ImagePicker _picker = ImagePicker();
-
-  bool get _isImage => widget.brick.type == FormBrickType.image;
-  bool get _isVideo => widget.brick.type == FormBrickType.video;
-  bool get _isFile => widget.brick.type == FormBrickType.file;
-
-  /// Returns the maximum number of files allowed by this brick from validation rules, or null if none.
-  int? get _maxFiles {
-    final maxFilesRule = widget.brick.validation?.firstWhereOrNull(
-      (rule) => rule.type == FormValidationRuleType.max,
-    );
-    final maxValue = maxFilesRule?.value;
-    if (maxValue == null) return null;
-    final max = TypeParserHelper.parseNum(maxValue)?.toInt();
-    return max;
-  }
-
-  /// Returns the allowed file extensions for this brick from validation rules, or null if none.
-  List<String>? get allowedFileExtensions {
-    final extRule = widget.brick.validation?.firstWhereOrNull(
-      (rule) => rule.type == FormValidationRuleType.allowedFileExtensions,
-    );
-    final allowedValue = extRule?.value;
-    if (allowedValue == null) return null;
-    final allowed = TypeParserHelper.parseAllowedExtensions(allowedValue);
-    return allowed;
-  }
+class _FileBrickState extends State<FileBrick>
+    with FileBrickPickerMixin<FileBrick> {
+  @override
+  FormBrick get brick => widget.brick;
 
   static const double _thumbnailSize = 72.0;
 
-  /// Picks files according to the current brick type (image, video, or file).
-  ///
-  /// [remainingSlots] limits the number of files to select, if provided.
-  /// Returns an empty list if nothing picked or if [remainingSlots] <= 0.
-  ///
-  /// For images/videos:
-  ///   - If [remainingSlots] is 1, opens single picker.
-  ///   - Otherwise, supports multiple selection (gallery/multi picker).
-  /// For files:
-  ///   - Uses [FilePicker] and returns up to [remainingSlots] files if set.
-  Future<List<XFile>> _pick({int? remainingSlots}) async {
-    try {
-      if (remainingSlots != null && remainingSlots <= 0) {
-        return [];
-      }
-
-      /// Helper to return up to [remainingSlots], or all if [remainingSlots] is null.
-      List<XFile> limitFiles(List<XFile> files) {
-        if (remainingSlots == null) return files;
-        return files.take(remainingSlots).toList();
-      }
-
-      if (_isImage) {
-        if (remainingSlots == 1) {
-          final XFile? image = await _picker.pickImage(
-            source: ImageSource.gallery,
-          );
-          return image != null ? [image] : [];
-        }
-        final images = await _picker.pickMultiImage(limit: remainingSlots);
-        return limitFiles(images);
-      }
-
-      if (_isVideo) {
-        if (remainingSlots == 1) {
-          final XFile? video = await _picker.pickVideo(
-            source: ImageSource.gallery,
-          );
-          return video != null ? [video] : [];
-        }
-        final videos = await _picker.pickMultiVideo(limit: remainingSlots);
-        return limitFiles(videos);
-      }
-
-      if (_isFile) {
-        FilePickerResult? result;
-        try {
-          if (allowedFileExtensions != null) {
-            result = await FilePicker.platform.pickFiles(
-              allowMultiple: true,
-              type: FileType.custom,
-              allowedExtensions: allowedFileExtensions,
-            );
-          } else {
-            result = await FilePicker.platform.pickFiles(
-              allowMultiple: true,
-              type: FileType.any,
-            );
-          }
-        } on PlatformException catch (e) {
-          if (e.code == 'Unsupported file extension') {
-            // Try again with FileType.any
-            try {
-              result = await FilePicker.platform.pickFiles(
-                allowMultiple: true,
-                type: FileType.any,
-              );
-            } catch (_) {
-              result = null;
-            }
-          } else {
-            rethrow;
-          }
-        }
-        if (result != null) {
-          return limitFiles(result.xFiles);
-        }
-      }
-
-      return [];
-    } catch (e) {
-      debugPrint('Error picking files: $e');
-      return [];
-    }
-  }
-
   IconData get _typeIcon {
-    if (_isImage) return Icons.add_photo_alternate_outlined;
-    if (_isVideo) return Icons.video_call_outlined;
+    if (isImageBrick) return Icons.add_photo_alternate_outlined;
+    if (isVideoBrick) return Icons.video_call_outlined;
     return Icons.upload_file_outlined;
   }
 
@@ -148,7 +34,7 @@ class _FileBrickState extends State<FileBrick> {
     int? remainingSlots,
     List<XFile> selectedFiles,
   ) async {
-    final addedFiles = await _pick(remainingSlots: remainingSlots);
+    final addedFiles = await pickFiles(remainingSlots: remainingSlots);
     final updatedFiles = [...addedFiles, ...selectedFiles];
     field.didChange(updatedFiles);
   }
@@ -206,8 +92,8 @@ class _FileBrickState extends State<FileBrick> {
                           padding: const EdgeInsets.only(right: 10),
                           child: FileThumbnailer(
                             file: XFile(path),
-                            isImage: _isImage,
-                            isVideo: _isVideo,
+                            isImage: isImageBrick,
+                            isVideo: isVideoBrick,
                             thumbnailSize: _thumbnailSize,
                           ),
                         ),
@@ -245,8 +131,8 @@ class _FileBrickState extends State<FileBrick> {
       builder: (field) {
         final selectedFiles = field.value ?? <XFile>[];
 
-        final remainingSlots = _maxFiles != null
-            ? _maxFiles! - selectedFiles.length
+        final remainingSlots = maxFiles != null
+            ? maxFiles! - selectedFiles.length
             : null;
         final canSelectMore = remainingSlots != 0 || remainingSlots == null;
         return InputDecorator(
@@ -323,8 +209,8 @@ class _FileBrickState extends State<FileBrick> {
                                     ),
                                     child: FileThumbnailer(
                                       file: file,
-                                      isImage: _isImage,
-                                      isVideo: _isVideo,
+                                      isImage: isImageBrick,
+                                      isVideo: isVideoBrick,
                                       thumbnailSize: _thumbnailSize,
                                       onRemove: (file) {
                                         final updatedFiles = List<XFile>.from(
@@ -344,11 +230,11 @@ class _FileBrickState extends State<FileBrick> {
                   ],
                 ),
               // File count indicator
-              if (selectedFiles.isNotEmpty && _maxFiles != null)
+              if (selectedFiles.isNotEmpty && maxFiles != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    '${selectedFiles.length} of $_maxFiles files',
+                    '${selectedFiles.length} of $maxFiles files',
                     style: theme.inputDecorationTheme.helperStyle,
                   ),
                 ),

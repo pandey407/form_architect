@@ -4,10 +4,13 @@ import 'package:form_architect/src/utils/string_ext.dart';
 
 /// A text input formatter for floating point values.
 class FloatingPointInputFormatter extends TextInputFormatter {
+  /// The default number of decimal places used when no precision rule is set.
+  static const int defaultDecimalPlaces = 2;
+
   /// The maximum number of decimal places allowed.
   final int decimalPlaces;
 
-  FloatingPointInputFormatter({this.decimalPlaces = 2})
+  FloatingPointInputFormatter({this.decimalPlaces = defaultDecimalPlaces})
     : assert(decimalPlaces >= 0, 'Decimal places must be non-negative');
 
   @override
